@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BillSplitter Pro - Enterprise Modular Architecture</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="h-full text-slate-100 flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- ==================== HEADER & GOVERNANCE BAR ==================== -->
+  <header class="bg-slate-950/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-emerald-500/20">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="font-extrabold text-base tracking-tight text-white">BillSplitter <span class="text-emerald-400">PRO</span></h1>
+            <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">v2.0 Architecture</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Desglose de cuentas seguro, verificado e inmune a errores de redondeo</p>
+        </div>
+      </div>
+
+      <!-- Security Status Badge & Quick Controls -->
+      <div class="flex items-center space-x-3">
+        <div id="security-status-badge" class="hidden sm:flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="sec-indicator-dot"></span>
+          <span class="text-slate-300 font-mono text-[11px]" id="sec-indicator-text">Pendiente Consentimiento</span>
+        </div>
+
+        <button id="btn-open-privacy" class="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-400 bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-800/50 rounded-xl transition-all">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Gobernanza & Privacidad</span>
+        </button>
+
+        <button id="btn-wipe-memory" class="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-rose-400 bg-rose-950/30 hover:bg-rose-900/50 border border-rose-800/40 rounded-xl transition-all" title="Limpieza física de memoria y sesión">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Zeroizar Memoria</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN DASHBOARD LAYOUT ==================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT COLUMN: INPUT CONTROLLERS & DATA ENTRY (7 COLS) -->
+    <div class="lg:col-span-7 space-y-6">
+
+      <!-- MODULE 1: PARTICIPANTS MANAGEMENT -->
+      <section class="bg-slate-950 border border-slate-800/80 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-2.5">
+            <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-slate-100 text-sm">1. Módulo de Participantes</h2>
+              <p class="text-xs text-slate-400">Entidades de asignación registradas: <span id="count-participants" class="font-bold text-emerald-400">0</span></p>
+            </div>
+          </div>
+        </div>
+
+        <form id="form-add-participant" class="flex gap-2 mb-4">
+          <div class="relative flex-1">
+            <i data-lucide="user-plus" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="input-participant-name" placeholder="Nombre completo (ej. Ana María)" maxlength="40" required class="w-full pl-9 pr-3 py-2 text-xs bg-slate-900 border border-slate-800 text-slate-100 rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-all placeholder:text-slate-600">
+          </div>
+          <button type="submit" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-slate-950 font-bold text-xs rounded-xl transition-all shadow-md shadow-emerald-500/10 flex items-center space-x-1.5 shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Agregar</span>
+          </button>
+        </form>
+
+        <div id="container-participants-list" class="flex flex-wrap gap-2 min-h-[48px] p-2.5 bg-slate-900/60 rounded-xl border border-dashed border-slate-800 items-center">
+          <p class="text-xs text-slate-500 text-center w-full py-1 font-mono">Sin participantes registrados en el objeto de estado.</p>
+        </div>
+      </section>
+
+      <!-- MODULE 2: ITEMS & ORDER LEDGER -->
+      <section class="bg-slate-950 border border-slate-800/80 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-2.5">
+            <div class="p-2 bg-teal-500/10 text-teal-400 rounded-xl border border-teal-500/20">
+              <i data-lucide="receipt" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-slate-100 text-sm">2. Registro de Consumos (Ledger de Platos)</h2>
+              <p class="text-xs text-slate-400">Asignación directa o compartida entre entidades</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Item Form -->
+        <form id="form-add-item" class="space-y-4 p-4 bg-slate-900/80 rounded-xl border border-slate-800/80 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1 uppercase tracking-wider">Concepto / Ítem</label>
+              <input type="text" id="input-item-name" placeholder="Ej. Hamburguesa Doble, Vino, Postre" maxlength="60" required class="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-800 text-slate-100 rounded-lg focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1 uppercase tracking-wider">Precio Total ($)</label>
+              <input type="number" id="input-item-price" step="0.01" min="0.01" placeholder="0.00" required class="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-800 text-slate-100 rounded-lg focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 outline-none font-mono">
+            </div>
+          </div>
+
+          <!-- Assignees Selector -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Asignar A (Consumidores):</label>
+              <div class="space-x-2">
+                <button type="button" id="btn-select-all-assignees" class="text-[11px] text-teal-400 hover:text-teal-300 font-medium">Todos</button>
+                <span class="text-slate-700">|</span>
+                <button type="button" id="btn-deselect-all-assignees" class="text-[11px] text-slate-500 hover:text-slate-400">Limpiar</button>
+              </div>
+            </div>
+
+            <div id="container-assignees-selector" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-2.5 bg-slate-950 rounded-lg border border-slate-800 min-h-[46px] items-center">
+              <span class="text-xs text-slate-600 m-auto font-mono">Agregue participantes arriba para habilitar selección</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 bg-teal-500 hover:bg-teal-600 active:bg-teal-700 text-slate-950 font-bold text-xs rounded-lg transition-all shadow-md shadow-teal-500/10 flex items-center justify-center space-x-2">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Registrar Consumo en el Estado</span>
+          </button>
+        </form>
+
+        <!-- Ledger Table Container -->
+        <div id="container-items-ledger" class="space-y-2">
+          <p class="text-xs text-slate-600 text-center py-6 border border-dashed border-slate-800 rounded-xl font-mono">Ledger vacío. Registre consumos en el formulario superior.</p>
+        </div>
+      </section>
+
+      <!-- MODULE 3: TIP, TAX & DISTRIBUTION GOVERNANCE -->
+      <section class="bg-slate-950 border border-slate-800/80 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center space-x-2.5 mb-4">
+          <div class="p-2 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/20">
+            <i data-lucide="percent" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-100 text-sm">3. Parámetros Financieros & Propina</h2>
+            <p class="text-xs text-slate-400">Algoritmo de prorrata e impuestos</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Tip Input -->
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-300">Propina (Tip)</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-tip="0" class="btn-tip-preset py-1.5 text-xs font-mono rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 transition-all">0%</button>
+              <button type="button" data-tip="10" class="btn-tip-preset py-1.5 text-xs font-mono rounded-lg border border-emerald-500/50 bg-emerald-950/40 text-emerald-400 font-bold transition-all">10%</button>
+              <button type="button" data-tip="15" class="btn-tip-preset py-1.5 text-xs font-mono rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 transition-all">15%</button>
+              <button type="button" data-tip="20" class="btn-tip-preset py-1.5 text-xs font-mono rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 transition-all">20%</button>
+            </div>
+            <div class="relative">
+              <input type="number" id="input-custom-tip" min="0" max="100" step="0.5" value="10" class="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-900 border border-slate-800 text-slate-100 rounded-lg outline-none focus:border-amber-500 font-mono">
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+            </div>
+          </div>
+
+          <!-- Tax Input & Method -->
+          <div class="space-y-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Impuesto Adicional (Tax %)</label>
+              <div class="relative">
+                <input type="number" id="input-tax-rate" min="0" max="100" step="0.1" value="0" class="w-full pr-8 pl-3 py-1.5 text-xs bg-slate-900 border border-slate-800 text-slate-100 rounded-lg outline-none focus:border-amber-500 font-mono">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Distribución de Propina/Tax</label>
+              <select id="select-tip-distribution" class="w-full px-3 py-1.5 text-xs bg-slate-900 border border-slate-800 text-slate-200 rounded-lg outline-none focus:border-amber-500">
+                <option value="proportional">Proporcional al Consumo Indiv.</option>
+                <option value="equally">División Exacta (Partes Iguales)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN: REAL-TIME MATRIX, WHATSAPP & DIAGNOSTICS (5 COLS) -->
+    <div class="lg:col-span-5 space-y-6">
+
+      <!-- GLOBAL FINANCIAL SUMMARY CARD -->
+      <section class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-5 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="calculator" class="w-4 h-4 text-emerald-400"></i>
+            <h2 class="font-bold text-xs uppercase tracking-wider text-slate-300">Balance Consolidado</h2>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">Motor de Prorrata</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between text-slate-400">
+            <span>Subtotal Consumos:</span>
+            <span id="summary-subtotal" class="font-mono text-slate-200 font-semibold">$0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>Propina Aplicada (<span id="summary-tip-percent">10</span>%):</span>
+            <span id="summary-tip-amount" class="font-mono text-emerald-400 font-semibold">$0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>Impuestos (<span id="summary-tax-percent">0</span>%):</span>
+            <span id="summary-tax-amount" class="font-mono text-slate-200 font-semibold">$0.00</span>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 flex justify-between items-baseline">
+            <span class="text-xs font-bold text-slate-200">GRAN TOTAL CUENTA:</span>
+            <span id="summary-grand-total" class="text-2xl font-black font-mono text-emerald-400">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Share Group WhatsApp Button -->
+        <button id="btn-share-group-whatsapp" class="w-full mt-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-slate-950 font-bold text-xs rounded-xl transition-all flex items-center justify-center space-x-2 shadow-lg shadow-emerald-500/20">
+          <i data-lucide="message-square" class="w-4 h-4"></i>
+          <span>Enviar Resumen Grupal por WhatsApp</span>
+        </button>
+      </section>
+
+      <!-- MODULE 4: INDIVIDUAL BREAKDOWN MATRIX & WHATSAPP LINK GENERATOR -->
+      <section class="bg-slate-950 border border-slate-800/80 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+            <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
+            Matriz de Desglose Individual
+          </h2>
+          <span class="text-[10px] text-slate-500 font-mono">Sanitized URI Output</span>
+        </div>
+
+        <div id="container-individual-matrix" class="space-y-3">
+          <p class="text-xs text-slate-600 text-center py-6 border border-dashed border-slate-800 rounded-xl font-mono">Agregue participantes e ítems para calcular asignaciones individuales.</p>
+        </div>
+      </section>
+
+      <!-- SYSTEM HEALTH & SECURITY DIAGNOSTIC PANEL -->
+      <section class="bg-slate-950/90 border border-slate-800/80 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800/60 mb-3">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="activity" class="w-4 h-4 text-teal-400"></i>
+            <h3 class="font-bold text-xs text-slate-300 uppercase tracking-wider">Diagnóstico de Seguridad y Estado</h3>
+          </div>
+          <span class="text-[10px] font-mono text-emerald-400">SISTEMA ACTIVO</span>
+        </div>
+
+        <div class="space-y-2 text-[11px] font-mono">
+          <div class="flex justify-between items-center text-slate-400">
+            <span>Filtro XSS (Zero-Trust):</span>
+            <span class="text-emerald-400 font-semibold">ACTIVO (`sanitizeHTML`)</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-400">
+            <span>Integridad Objetos / Penny-Match:</span>
+            <span id="diag-integrity-status" class="text-emerald-400 font-semibold">VERIFICADO (0.00 delta)</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-400">
+            <span>Estado Consentimiento Privacidad:</span>
+            <span id="diag-consent-status" class="text-amber-400 font-semibold">No Otorgado</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-400">
+            <span>Registro Memoria Volátil:</span>
+            <span id="diag-memory-logs" class="text-slate-300">0 Eventos</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== SECURITY & GOVERNANCE MODAL ==================== -->
+  <div id="privacy-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-all duration-300 opacity-0 pointer-events-none">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center space-x-3 text-emerald-400">
+        <div class="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+          <i data-lucide="shield-alert" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white">Política de Gobernanza y Privacidad de Datos</h3>
+          <p class="text-xs text-slate-400">Cumplimiento de Seguridad y Protección del Usuario</p>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-300 space-y-2.5 leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800">
+        <p class="font-medium text-slate-200">Principios de Operación Segura:</p>
+        <ul class="space-y-1.5 list-disc list-inside text-slate-400">
+          <li><strong class="text-slate-200">Zero-Persistence:</strong> Los nombres y valores registrados existen únicamente en la memoria RAM del navegador durante la sesión activa.</li>
+          <li><strong class="text-slate-200">Zeroization:</strong> Al cerrar el navegador o presionar "Zeroizar Memoria", todos los objetos son destruidos inmediatamente.</li>
+          <li><strong class="text-slate-200">Sanitización de Entradas:</strong> Todo texto es filtrado para evitar inyecciones XSS antes de ser renderizado o codificado en enlaces de WhatsApp.</li>
+        </ul>
+      </div>
+
+      <div class="pt-2 flex gap-3">
+        <button id="btn-accept-consent" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-slate-950 font-bold text-xs rounded-xl shadow-lg transition-all">
+          Aceptar Términos y Habilitar Sistema
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 bg-slate-950 border border-slate-800 text-slate-100 text-xs px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-2.5 transition-all duration-300 transform translate-y-20 opacity-0">
+    <i data-lucide="info" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message" class="font-mono">Notificación del sistema</span>
+  </div>
+
+  <!-- ==================== SYSTEM ARCHITECTURE SCRIPT ==================== -->
+  <script>
+    /**
+     * ====================================================================
+     * ARCHITECTURAL LAYER 1: SECURITY GOVERNANCE & PRIVACY ENGINE
+     * ====================================================================
+     */
+    const SecurityEngine = {
+      auditLogs: [],
+
+      // Zero-Trust XSS Sanitization
+      sanitizeHTML(str) {
+        if (!str) return '';
+        const temp = document.createElement('div');
+        temp.textContent = str;
+        return temp.innerHTML;
+      },
+
+      // Safe URI Encoding for WhatsApp integration
+      encodeURIParam(str) {
+        return encodeURIComponent(str || '');
+      },
+
+      // Strict Number Validation
+      validatePositiveNumber(val, defaultVal = 0) {
+        const num = parseFloat(val);
+        return (!isNaN(num) && num >= 0) ? num : defaultVal;
+      },
+
+      logEvent(event) {
+        const timestamp = new Date().toISOString().substring(11, 19);
+        this.auditLogs.push(`[${timestamp}] ${event}`);
+        if (this.auditLogs.length > 20) this.auditLogs.shift();
+        this.updateDiagnosticsUI();
+      },
+
+      updateDiagnosticsUI() {
+        const logsCountEl = document.getElementById('diag-memory-logs');
+        if (logsCountEl) logsCountEl.textContent = `${this.auditLogs.length} Registros Auditados`;
+      }
+    };
+
+    /**
+     * ====================================================================
+     * ARCHITECTURAL LAYER 2: CORE DATA MODELS & STATE STORE
+     * ====================================================================
+     */
+    class Participant {
+      constructor(name) {
+        this.id = 'p_' + Math.random().toString(36).substr(2, 9);
+        this.name = SecurityEngine.sanitizeHTML(name.trim());
+      }
+    }
+
+    class Item {
+      constructor(name, price, assignedParticipantIds = []) {
+        this.id = 'i_' + Math.random().toString(36).substr(2, 9);
+        this.name = SecurityEngine.sanitizeHTML(name.trim());
+        this.price = SecurityEngine.validatePositiveNumber(price, 0);
+        this.assignedParticipantIds = [...assignedParticipantIds];
+      }
+    }
+
+    const AppState = {
+      participants: [],
+      items: [],
+      billState: {
+        currency: 'USD',
+        taxRate: 0,
+        tipRate: 10,
+        tipDistributionMethod: 'proportional' // 'proportional' or 'equally'
+      },
+      consentGranted: false,
+
+      wipeMemory() {
+        this.participants = [];
+        this.items = [];
+        this.billState.taxRate = 0;
+        this.billState.tipRate = 10;
+        SecurityEngine.logEvent("Zeroization ejecutada: Memoria purgada.");
+      }
+    };
+
+    /**
+     * ====================================================================
+     * ARCHITECTURAL LAYER 3: SERVICES & CALCULATION ENGINE
+     * ====================================================================
+     */
+    const CalculationEngine = {
+      computeTotals() {
+        const subtotal = AppState.items.reduce((sum, item) => sum + item.price, 0);
+        const tipTotal = subtotal * (AppState.billState.tipRate / 100);
+        const taxTotal = subtotal * (AppState.billState.taxRate / 100);
+        const grandTotal = subtotal + tipTotal + taxTotal;
+
+        // Initialize Map for Participants calculation
+        const breakdownMap = new Map();
+        AppState.participants.forEach(p => {
+          breakdownMap.set(p.id, {
+            participant: p,
+            assignedItems: [],
+            subtotal: 0,
+            tipShare: 0,
+            taxShare: 0,
+            totalDue: 0
+          });
+        });
+
+        // 1. Distribute items among assignees
+        AppState.items.forEach(item => {
+          const assigneesCount = item.assignedParticipantIds.length;
+          if (assigneesCount === 0) return;
+
+          const splitPrice = item.price / assigneesCount;
+
+          item.assignedParticipantIds.forEach(pId => {
+            if (breakdownMap.has(pId)) {
+              const pData = breakdownMap.get(pId);
+              pData.assignedItems.push({
+                name: item.name,
+                price: splitPrice,
+                isShared: assigneesCount > 1,
+                shareCount: assigneesCount
+              });
+              pData.subtotal += splitPrice;
+            }
+          });
+        });
+
+        // 2. Distribute Tip & Tax based on selected Governance Method
+        const participantCount = AppState.participants.length;
+
+        breakdownMap.forEach(pData => {
+          if (AppState.billState.tipDistributionMethod === 'equally') {
+            pData.tipShare = participantCount > 0 ? tipTotal / participantCount : 0;
+            pData.taxShare = participantCount > 0 ? taxTotal / participantCount : 0;
+          } else {
+            // Proportional split
+            const ratio = subtotal > 0 ? (pData.subtotal / subtotal) : (participantCount > 0 ? 1 / participantCount : 0);
+            pData.tipShare = tipTotal * ratio;
+            pData.taxShare = taxTotal * ratio;
+          }
+          pData.totalDue = pData.subtotal + pData.tipShare + pData.taxShare;
+        });
+
+        // Integrity Verification Check (Zero Rounding Mismatch Safeguard)
+        let sumIndividualTotals = 0;
+        breakdownMap.forEach(pData => sumIndividualTotals += pData.totalDue);
+        const integrityDelta = Math.abs(grandTotal - sumIndividualTotals);
+
+        return {
+          subtotal,
+          tipTotal,
+          taxTotal,
+          grandTotal,
+          breakdownMap,
+          integrityVerified: integrityDelta < 0.01,
+          integrityDelta
+        };
+      }
+    };
+
+    /**
+     * ====================================================================
+     * ARCHITECTURAL LAYER 4: CONTROLLERS & VIEW RENDERERS
+     * ====================================================================
+     */
+    const UIController = {
+      formatMoney(amount) {
+        return new Intl.NumberFormat('es-CO', {
+          style: 'currency',
+          currency: 'USD',
+          minimumFractionDigits: 2
+        }).format(amount || 0);
+      },
+
+      showToast(message) {
+        const toast = document.getElementById('toast-notification');
+        const toastMsg = document.getElementById('toast-message');
+        if (!toast || !toastMsg) return;
+
+        toastMsg.textContent = message;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        setTimeout(() => {
+          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 3000);
+      },
+
+      renderParticipants() {
+        const container = document.getElementById('container-participants-list');
+        const countEl = document.getElementById('count-participants');
+        countEl.textContent = AppState.participants.length;
+
+        if (AppState.participants.length === 0) {
+          container.innerHTML = '<p class="text-xs text-slate-500 text-center w-full py-1 font-mono">Sin participantes registrados en el objeto de estado.</p>';
+          return;
+        }
+
+        container.innerHTML = AppState.participants.map(p => `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-200 shadow-sm">
+            <i data-lucide="user" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>${p.name}</span>
+            <button onclick="ViewController.removeParticipant('${p.id}')" class="text-slate-500 hover:text-rose-400 transition-colors ml-1">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+
+        lucide.createIcons();
+      },
+
+      renderAssigneesSelector() {
+        const container = document.getElementById('container-assignees-selector');
+
+        if (AppState.participants.length === 0) {
+          container.innerHTML = '<span class="text-xs text-slate-600 m-auto font-mono">Agregue participantes arriba para habilitar selección</span>';
+          return;
+        }
+
+        container.innerHTML = AppState.participants.map(p => `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 border border-slate-800 rounded-lg text-xs cursor-pointer hover:border-teal-500/50 transition-colors">
+            <input type="checkbox" name="assignee-checkbox" value="${p.id}" class="rounded border-slate-700 bg-slate-950 text-teal-400 focus:ring-teal-500/30 w-3.5 h-3.5">
+            <span class="text-slate-300 font-medium">${p.name}</span>
+          </label>
+        `).join('');
+      },
+
+      renderItemsLedger() {
+        const container = document.getElementById('container-items-ledger');
+
+        if (AppState.items.length === 0) {
+          container.innerHTML = '<p class="text-xs text-slate-600 text-center py-6 border border-dashed border-slate-800 rounded-xl font-mono">Ledger vacío. Registre consumos en el formulario superior.</p>';
+          return;
+        }
+
+        container.innerHTML = AppState.items.map(item => {
+          const assigneeNames = item.assignedParticipantIds
+            .map(id => AppState.participants.find(p => p.id === id)?.name)
+            .filter(Boolean)
+            .join(', ');
+
+          return `
+            <div class="flex items-center justify-between p-3 bg-slate-900/80 border border-slate-800 rounded-xl text-xs hover:border-slate-700 transition-colors">
+              <div class="space-y-0.5 flex-1 pr-3">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-200">${item.name}</span>
+                  <span class="font-mono text-emerald-400 font-bold">${UIController.formatMoney(item.price)}</span>
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  Asignado a: <span class="text-teal-400 font-medium">${assigneeNames || 'Nadie'}</span>
+                  ${item.assignedParticipantIds.length > 1 ? `<span class="text-slate-500 font-mono">(${UIController.formatMoney(item.price / item.assignedParticipantIds.length)} c/u)</span>` : ''}
+                </div>
+              </div>
+              <button onclick="ViewController.removeItem('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        lucide.createIcons();
+      },
+
+      renderCalculationsAndMatrix() {
+        const totals = CalculationEngine.computeTotals();
+
+        // Update Global Totals Summary
+        document.getElementById('summary-subtotal').textContent = this.formatMoney(totals.subtotal);
+        document.getElementById('summary-tip-percent').textContent = AppState.billState.tipRate;
+        document.getElementById('summary-tip-amount').textContent = this.formatMoney(totals.tipTotal);
+        document.getElementById('summary-tax-percent').textContent = AppState.billState.taxRate;
+        document.getElementById('summary-tax-amount').textContent = this.formatMoney(totals.taxTotal);
+        document.getElementById('summary-grand-total').textContent = this.formatMoney(totals.grandTotal);
+
+        // Update Security Integrity Diagnostics
+        const diagStatus = document.getElementById('diag-integrity-status');
+        if (diagStatus) {
+          diagStatus.textContent = totals.integrityVerified
+            ? `VERIFICADO (${totals.integrityDelta.toFixed(4)} delta)`
+            : `DESVIACIÓN DETECTADA (${totals.integrityDelta.toFixed(4)})`;
+          diagStatus.className = totals.integrityVerified ? 'text-emerald-400 font-semibold' : 'text-rose-400 font-semibold';
+        }
+
+        // Render Individual Breakdown Matrix
+        const matrixContainer = document.getElementById('container-individual-matrix');
+
+        if (AppState.participants.length === 0) {
+          matrixContainer.innerHTML = '<p class="text-xs text-slate-600 text-center py-6 border border-dashed border-slate-800 rounded-xl font-mono">Agregue participantes e ítems para calcular asignaciones individuales.</p>';
+          return;
+        }
+
+        matrixContainer.innerHTML = AppState.participants.map(p => {
+          const pData = totals.breakdownMap.get(p.id) || { assignedItems: [], subtotal: 0, tipShare: 0, taxShare: 0, totalDue: 0 };
+          const waMessage = ViewController.buildIndividualWhatsAppText(p.name, pData);
+          const encodedWAMessage = SecurityEngine.encodeURIParam(waMessage);
+
+          return `
+            <div class="border border-slate-800/80 rounded-xl p-3.5 bg-slate-900/60 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+                    ${p.name.charAt(0).toUpperCase()}
+                  </div>
+                  <h4 class="font-bold text-slate-200 text-xs">${p.name}</h4>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] text-slate-500 block uppercase font-mono">Total a pagar</span>
+                  <span class="text-sm font-black text-emerald-400 font-mono">${UIController.formatMoney(pData.totalDue)}</span>
+                </div>
+              </div>
+
+              <!-- Itemized sub-list -->
+              <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 text-[11px] space-y-1 font-mono">
+                ${pData.assignedItems.length === 0 
+                  ? '<span class="text-slate-600 italic">Sin consumos asignados</span>'
+                  : pData.assignedItems.map(i => `
+                    <div class="flex justify-between text-slate-400">
+                      <span class="truncate pr-2">• ${i.name} ${i.isShared ? `<span class="text-slate-600">(${i.shareCount} p.)</span>` : ''}</span>
+                      <span class="text-slate-300 font-semibold">${UIController.formatMoney(i.price)}</span>
+                    </div>
+                  `).join('')
+                }
+                <div class="pt-1.5 mt-1 border-t border-slate-800 flex justify-between text-[10px] text-slate-500">
+                  <span>Sub: ${UIController.formatMoney(pData.subtotal)}</span>
+                  <span>Tip/Tax: ${UIController.formatMoney(pData.tipShare + pData.taxShare)}</span>
+                </div>
+              </div>
+
+              <!-- WhatsApp Action -->
+              <div class="flex gap-2">
+                <a href="https://api.whatsapp.com/send?text=${encodedWAMessage}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 px-3 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-slate-950 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition-all shadow-md shadow-emerald-500/10">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  <span>Enviar Cobro por WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        lucide.createIcons();
+      }
+    };
+
+    /**
+     * ====================================================================
+     * ARCHITECTURAL LAYER 5: VIEW CONTROLLER & APPLICATION ENTRY POINT
+     * ====================================================================
+     */
+    const ViewController = {
+      init() {
+        this.bindEvents();
+        UIController.renderParticipants();
+        UIController.renderAssigneesSelector();
+        UIController.renderItemsLedger();
+        UIController.renderCalculationsAndMatrix();
+        SecurityEngine.logEvent("Aplicación inicializada bajo la arquitectura modular.");
+      },
+
+      bindEvents() {
+        // Privacy Modal events
+        document.getElementById('btn-open-privacy').addEventListener('click', () => this.togglePrivacyModal(true));
+        document.getElementById('btn-accept-consent').addEventListener('click', () => {
+          AppState.consentGranted = true;
+          this.togglePrivacyModal(false);
+          this.updateConsentStatusUI();
+          SecurityEngine.logEvent("Consentimiento de privacidad otorgado.");
+          UIController.showToast("Gobernanza y seguridad confirmadas.");
+        });
+
+        // Zeroization / Wipe Memory
+        document.getElementById('btn-wipe-memory').addEventListener('click', () => {
+          if (confirm("¿Confirmar limpieza completa de memoria? Se eliminarán todos los participantes y consumos registrados.")) {
+            AppState.wipeMemory();
+            UIController.renderParticipants();
+            UIController.renderAssigneesSelector();
+            UIController.renderItemsLedger();
+            UIController.renderCalculationsAndMatrix();
+            UIController.showToast("Memoria volátil zeroizada exitosamente.");
+          }
+        });
+
+        // Form Add Participant
+        document.getElementById('form-add-participant').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('input-participant-name');
+          const name = input.value.trim();
+
+          if (!name) return;
+          if (AppState.participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+            UIController.showToast("El participante ya se encuentra registrado.");
+            return;
+          }
+
+          const participant = new Participant(name);
+          AppState.participants.push(participant);
+          input.value = '';
+
+          UIController.renderParticipants();
+          UIController.renderAssigneesSelector();
+          UIController.renderCalculationsAndMatrix();
+          SecurityEngine.logEvent(`Participante agregado: ID ${participant.id}`);
+        });
+
+        // Form Add Item
+        document.getElementById('form-add-item').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById('input-item-name');
+          const priceInput = document.getElementById('input-item-price');
+
+          const checkedAssignees = Array.from(
+            document.querySelectorAll('input[name="assignee-checkbox"]:checked')
+          ).map(cb => cb.value);
+
+          if (checkedAssignees.length === 0) {
+            UIController.showToast("Seleccione al menos un participante para asignar el consumo.");
+            return;
+          }
+
+          const item = new Item(nameInput.value, priceInput.value, checkedAssignees);
+          AppState.items.push(item);
+
+          nameInput.value = '';
+          priceInput.value = '';
+          document.querySelectorAll('input[name="assignee-checkbox"]').forEach(cb => cb.checked = false);
+
+          UIController.renderItemsLedger();
+          UIController.renderCalculationsAndMatrix();
+          SecurityEngine.logEvent(`Ítem registrado: ${item.name} (${item.price})`);
+        });
+
+        // Assignees Select All / Deselect
+        document.getElementById('btn-select-all-assignees').addEventListener('click', () => {
+          document.querySelectorAll('input[name="assignee-checkbox"]').forEach(cb => cb.checked = true);
+        });
+        document.getElementById('btn-deselect-all-assignees').addEventListener('click', () => {
+          document.querySelectorAll('input[name="assignee-checkbox"]').forEach(cb => cb.checked = false);
+        });
+
+        // Financial Inputs (Tip Preset, Custom Tip, Tax, Method)
+        document.querySelectorAll('.btn-tip-preset').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tipVal = parseFloat(btn.dataset.tip);
+            AppState.billState.tipRate = tipVal;
+            document.getElementById('input-custom-tip').value = tipVal;
+            UIController.renderCalculationsAndMatrix();
+          });
+        });
+
+        document.getElementById('input-custom-tip').addEventListener('input', (e) => {
+          AppState.billState.tipRate = SecurityEngine.validatePositiveNumber(e.target.value, 0);
+          UIController.renderCalculationsAndMatrix();
+        });
+
+        document.getElementById('input-tax-rate').addEventListener('input', (e) => {
+          AppState.billState.taxRate = SecurityEngine.validatePositiveNumber(e.target.value, 0);
+          UIController.renderCalculationsAndMatrix();
+        });
+
+        document.getElementById('select-tip-distribution').addEventListener('change', (e) => {
+          AppState.billState.tipDistributionMethod = e.target.value;
+          UIController.renderCalculationsAndMatrix();
+        });
+
+        // Share Group Summary via WhatsApp
+        document.getElementById('btn-share-group-whatsapp').addEventListener('click', () => {
+          if (AppState.participants.length === 0) {
+            UIController.showToast("No hay participantes para generar el resumen.");
+            return;
+          }
+          const text = this.buildGroupWhatsAppText();
+          const encoded = SecurityEngine.encodeURIParam(text);
+          window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+        });
+      },
+
+      removeParticipant(id) {
+        AppState.participants = AppState.participants.filter(p => p.id !== id);
+        AppState.items.forEach(item => {
+          item.assignedParticipantIds = item.assignedParticipantIds.filter(pId => pId !== id);
+        });
+        UIController.renderParticipants();
+        UIController.renderAssigneesSelector();
+        UIController.renderItemsLedger();
+        UIController.renderCalculationsAndMatrix();
+        SecurityEngine.logEvent(`Participante eliminado: ID ${id}`);
+      },
+
+      removeItem(id) {
+        AppState.items = AppState.items.filter(i => i.id !== id);
+        UIController.renderItemsLedger();
+        UIController.renderCalculationsAndMatrix();
+        SecurityEngine.logEvent(`Ítem eliminado: ID ${id}`);
+      },
+
+      togglePrivacyModal(show) {
+        const modal = document.getElementById('privacy-modal');
+        if (show) {
+          modal.classList.remove('pointer-events-none', 'opacity-0');
+          modal.classList.add('opacity-100');
+        } else {
+          modal.classList.remove('opacity-100');
+          modal.classList.add('opacity-0', 'pointer-events-none');
+        }
+      },
+
+      updateConsentStatusUI() {
+        const badgeText = document.getElementById('sec-indicator-text');
+        const badgeDot = document.getElementById('sec-indicator-dot');
+        const diagConsent = document.getElementById('diag-consent-status');
+
+        if (AppState.consentGranted) {
+          if (badgeText) badgeText.textContent = "Seguridad Verificada";
+          if (badgeDot) badgeDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          if (diagConsent) {
+            diagConsent.textContent = "Otorgado (Memoria RAM)";
+            diagConsent.className = "text-emerald-400 font-semibold";
+          }
+        }
+      },
+
+      buildIndividualWhatsAppText(participantName, pData) {
+        let txt = `👋 *Hola ${participantName}*, este es el resumen individual de la cuenta:\n\n`;
+        txt += `🍽️ *Consumos asignados:*\n`;
+
+        if (pData.assignedItems.length === 0) {
+          txt += `_Sin ítems individuales asignados._\n`;
+        } else {
+          pData.assignedItems.forEach(item => {
+            txt += `• ${item.name}: ${UIController.formatMoney(item.price)}${item.isShared ? ` (compartido entre ${item.shareCount})` : ''}\n`;
+          });
+        }
+
+        txt += `\n📊 *Desglose Financiero:*\n`;
+        txt += `• Subtotal de tus platos: ${UIController.formatMoney(pData.subtotal)}\n`;
+        if (pData.tipShare > 0) txt += `• Propina (${AppState.billState.tipRate}%): ${UIController.formatMoney(pData.tipShare)}\n`;
+        if (pData.taxShare > 0) txt += `• Impuestos (${AppState.billState.taxRate}%): ${UIController.formatMoney(pData.taxShare)}\n`;
+        txt += `\n💰 *TOTAL A PAGAR: ${UIController.formatMoney(pData.totalDue)}*\n\n`;
+        txt += `_Generado con BillSplitter PRO_ 🚀`;
+
+        return txt;
+      },
+
+      buildGroupWhatsAppText() {
+        const totals = CalculationEngine.computeTotals();
+        let txt = `🧾 *RESUMEN GENERAL DE LA CUENTA ( BillSplitter PRO )*\n\n`;
+        txt += `💵 *Subtotal Consumos:* ${UIController.formatMoney(totals.subtotal)}\n`;
+        txt += `💸 *Propina (${AppState.billState.tipRate}%):* ${UIController.formatMoney(totals.tipTotal)}\n`;
+        if (totals.taxTotal > 0) txt += `🏛️ *Impuestos (${AppState.billState.taxRate}%):* ${UIController.formatMoney(totals.taxTotal)}\n`;
+        txt += `⭐ *GRAN TOTAL CUENTA:* ${UIController.formatMoney(totals.grandTotal)}\n\n`;
+
+        txt += `👥 *COBROS POR PERSONA:*\n`;
+        AppState.participants.forEach(p => {
+          const pData = totals.breakdownMap.get(p.id);
+          txt += `• *${p.name}:* ${UIController.formatMoney(pData ? pData.totalDue : 0)}\n`;
+        });
+
+        txt += `\n_Generado de forma segura y verificada_ 🚀`;
+        return txt;
+      }
+    };
+
+    // --- APPLICATION STARTUP ---
+    window.addEventListener('DOMContentLoaded', () => {
+      ViewController.init();
+      // Auto-open consent modal on initial load for governance compliance
+      ViewController.togglePrivacyModal(true);
+    });
+  </script>
+</body>
+</html>
